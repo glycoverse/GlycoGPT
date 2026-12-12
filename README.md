@@ -55,7 +55,7 @@ Click [![Static Badge](https://img.shields.io/badge/GPT-store-blue?logo=openai&l
 
 > I have a StrucGP result file. How do I get glycosites with at least one core-fucosylated glycans?
 
-> How do I create a `glyexp::experiment()` object?
+> I have an abundance matrix and sample annotations. Should I use `glyexp::GlycomicSE()` or `glyexp::GlycoproteomicSE()`, and how do I match the sample names?
 
 > Give me the vignette about IUPAC-condensed glycan structure strings.
 
