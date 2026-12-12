@@ -1,0 +1,42 @@
+name: Check README examples
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  examples:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Verify Glycoverse functions against published releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: python
+        run: |
+          import re
+          import subprocess
+          from pathlib import Path
+
+          text = Path("README.md").read_text(encoding="utf-8")
+          calls = re.findall(r"`(gly[a-z]+)::([A-Za-z][A-Za-z0-9_.]*)\(\)`", text)
+          if not calls:
+              raise SystemExit("No Glycoverse function examples found")
+          for package in sorted({p for p, _ in calls}):
+              repo = f"glycoverse/{package}"
+              tag = subprocess.check_output(
+                  ["gh", "release", "view", "--repo", repo, "--json", "tagName", "--jq", ".tagName"],
+                  text=True,
+              ).strip()
+              namespace = subprocess.check_output(
+                  ["gh", "api", f"repos/{repo}/contents/NAMESPACE?ref={tag}",
+                   "-H", "Accept: application/vnd.github.raw+json"],
+                  text=True,
+              ).splitlines()
+              for p, fn in calls:
+                  if p == package and f"export({fn})" not in namespace:
+                      raise SystemExit(f"{p} {tag} does not export {fn}()")
